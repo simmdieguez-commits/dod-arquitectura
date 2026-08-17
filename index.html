@@ -872,7 +872,7 @@ function editarTrabajo(id) {
 function renderInsumosSelector() {
   const sel = document.getElementById('et_insumosSelector');
   if (!sel) return;
-  const catOptions = ['Aceites y Lubricantes', 'Filtros Aceite', 'Filtros Aire', 'Eléctricos', 'Transmisiones', 'Otros'].map(cat => {
+  const catOptions = categoriasStock.map(cat => {
     const items = cache.stock.filter(s => (s.categoria||'Otros') === cat);
     if (!items.length) return '';
     return '<optgroup label="' + cat + '">' +
