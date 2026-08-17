@@ -245,8 +245,8 @@ body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-s
     <div class="filter-row" id="stockFilterRow"></div>
     <div id="stockList"></div>
     <div style="margin-top:18px;display:flex;gap:10px">
-      <button class="btn btn-secondary btn-full" onclick="openModal('modalAgregarInsumo')">+ Agregar Insumo</button>
-      <button class="btn btn-secondary" onclick="openModal('modalNuevaCategoria')" style="white-space:nowrap">+ Categoría</button>
+      <button class="btn btn-secondary btn-full" onclick="abrirNuevoInsumo()">+ Agregar Insumo</button>
+      <button class="btn btn-secondary" onclick="abrirNuevaCategoria()" style="white-space:nowrap">+ Categoría</button>
     </div>
   </div>
   <div class="view" id="view-finanzas">
@@ -360,6 +360,7 @@ body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-s
 <div class="modal-overlay" id="modalNuevaCategoria">
   <div class="modal">
     <div class="modal-title">Nueva Categoría <button class="modal-close" onclick="closeModal('modalNuevaCategoria')">✕</button></div>
+    <input type="hidden" id="ncat_original">
     <div class="form-group"><label class="form-label">Nombre de la categoría *</label><input class="form-input" id="ncat_nombre" placeholder="Ej: Frenos, Rodamientos..."></div>
     <button class="btn btn-primary btn-full" onclick="guardarNuevaCategoria()">Crear Categoría</button>
   </div>
@@ -395,7 +396,7 @@ body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-s
 <div class="modal-overlay" id="modalAgregarInsumo">
   <div class="modal">
     <div class="modal-title">Agregar Insumo <button class="modal-close" onclick="closeModal('modalAgregarInsumo')">✕</button></div>
-    <div class="form-group"><label class="form-label">Categoría</label><select class="form-select" id="ai_categoria" onclick="this.innerHTML=categoriasStock.map(function(c){return '<option value=\''+c+'\'>'+c+'</option>';}).join('')"><option value="Aceites y Lubricantes">Aceites y Lubricantes</option><option value="Filtros Aceite">Filtros Aceite</option><option value="Filtros Aire">Filtros Aire</option><option value="Electricos">Electricos</option><option value="Transmisiones">Transmisiones</option><option value="Otros">Otros</option></select></div>
+    <div class="form-group"><label class="form-label">Categoría</label><select class="form-select" id="ai_categoria"><option value="Otros">Otros</option></select></div>
     <div class="form-group"><label class="form-label">Nombre *</label><input class="form-input" id="ai_nombre" placeholder="Aceite Castrol 10W-50..."></div>
     <div class="form-row">
       <div class="form-group"><label class="form-label">Cantidad</label><input class="form-input" id="ai_cantidad" placeholder="10" type="number"></div>
@@ -872,7 +873,7 @@ function editarTrabajo(id) {
 function renderInsumosSelector() {
   const sel = document.getElementById('et_insumosSelector');
   if (!sel) return;
-  const catOptions = categoriasStock.map(cat => {
+  const catOptions = getCategorias().map(cat => {
     const items = cache.stock.filter(s => (s.categoria||'Otros') === cat);
     if (!items.length) return '';
     return '<optgroup label="' + cat + '">' +
@@ -1002,17 +1003,71 @@ async function guardarEdicionCliente() {
 
 var categoriasStock = ['Aceites y Lubricantes', 'Filtros Aceite', 'Filtros Aire', 'Electricos', 'Transmisiones', 'Otros'];
 
-function guardarNuevaCategoria() {
+// Unión de las categorías guardadas + las que realmente usan los insumos, para que
+// ningún insumo quede "huérfano" de una categoría que no aparece en los filtros/selects.
+function getCategorias() {
+  var unique = [];
+  categoriasStock.concat(cache.stock.map(function(s){ return s.categoria || 'Otros'; })).forEach(function(c) {
+    if (unique.indexOf(c) === -1) unique.push(c);
+  });
+  if (unique.indexOf('Otros') === -1) unique.push('Otros');
+  return unique;
+}
+
+function abrirNuevoInsumo() {
+  clearFormModal('modalAgregarInsumo');
+  populateCategoriaSelect();
+  const btn = document.querySelector('#modalAgregarInsumo .btn-primary');
+  btn.textContent = 'Agregar al Stock';
+  btn.setAttribute('onclick', 'guardarInsumo()');
+  document.querySelector('#modalAgregarInsumo .modal-title').childNodes[0].textContent = 'Agregar Insumo ';
+  openModal('modalAgregarInsumo');
+}
+
+function populateCategoriaSelect() {
+  var sel = document.getElementById('ai_categoria');
+  if (!sel) return;
+  var actual = sel.value;
+  sel.innerHTML = getCategorias().map(function(c){ return '<option value="' + c + '">' + c + '</option>'; }).join('');
+  if (actual) sel.value = actual;
+}
+
+function abrirNuevaCategoria() {
+  document.getElementById('ncat_original').value = '';
+  document.getElementById('ncat_nombre').value = '';
+  document.querySelector('#modalNuevaCategoria .modal-title').childNodes[0].textContent = 'Nueva Categoría ';
+  document.querySelector('#modalNuevaCategoria .btn-primary').textContent = 'Crear Categoría';
+  openModal('modalNuevaCategoria');
+}
+
+function abrirEditarCategoria(cat) {
+  document.getElementById('ncat_original').value = cat;
+  document.getElementById('ncat_nombre').value = cat;
+  document.querySelector('#modalNuevaCategoria .modal-title').childNodes[0].textContent = 'Renombrar Categoría ';
+  document.querySelector('#modalNuevaCategoria .btn-primary').textContent = 'Guardar Cambios';
+  openModal('modalNuevaCategoria');
+}
+
+async function guardarNuevaCategoria() {
   var nombre = document.getElementById('ncat_nombre').value.trim();
-  if (!nombre) { showToast('Escribi el nombre'); return; }
-  if (categoriasStock.indexOf(nombre) === -1) {
-    categoriasStock.push(nombre);
-    localStorage.setItem('ds_categorias', JSON.stringify(categoriasStock));
+  if (!nombre) { showToast('Escribí el nombre'); return; }
+  var original = document.getElementById('ncat_original').value;
+  if (original && original !== nombre) {
+    for (var i = 0; i < cache.stock.length; i++) {
+      var s = cache.stock[i];
+      if ((s.categoria || 'Otros') === original) {
+        s.categoria = nombre;
+        await sbPatch('stock', s.id, { categoria: nombre });
+      }
+    }
+    categoriasStock = categoriasStock.filter(function(c){ return c !== original; });
   }
+  if (categoriasStock.indexOf(nombre) === -1) categoriasStock.push(nombre);
+  localStorage.setItem('ds_categorias', JSON.stringify(categoriasStock));
   closeModal('modalNuevaCategoria');
   clearFormModal('modalNuevaCategoria');
   renderStock();
-  showToast('Categoria creada');
+  showToast(original ? 'Categoría renombrada ✓' : 'Categoría creada ✓');
 }
 
 function loadCategorias() {
@@ -1277,15 +1332,16 @@ async function eliminarCompra(id) {
 
 function renderStock() {
   var filterRow = document.getElementById('stockFilterRow');
-  var cats = ['Todos'].concat(categoriasStock);
+  var cats = ['Todos'].concat(getCategorias());
 
-  // Build filter chips with delete option for custom categories
+  // Build filter chips with rename/delete controls (Todos y Otros quedan fijos)
   var chipsHtml = cats.map(function(c) {
-    var isDefault = ['Todos','Aceites y Lubricantes','Filtros Aceite','Filtros Aire','Electricos','Transmisiones','Otros'].indexOf(c) !== -1;
+    var isSpecial = (c === 'Todos' || c === 'Otros');
     var activeClass = stockCatFilter===c ? 'active' : '';
     return '<div style="display:inline-flex;align-items:center;gap:4px;margin:3px">' +
       '<div class="filter-chip ' + activeClass + '" onclick="setStockCat(\'' + c + '\')" style="margin:0">' + c + '</div>' +
-      (!isDefault ? '<button onclick="eliminarCategoria(\'' + c + '\')" style="background:var(--surface2);border:1px solid var(--border);color:var(--danger);width:20px;height:20px;border-radius:50%;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0">✕</button>' : '') +
+      (!isSpecial ? '<button onclick="abrirEditarCategoria(\'' + c + '\')" style="background:var(--surface2);border:1px solid var(--border);color:var(--text2);width:20px;height:20px;border-radius:var(--r-sm);font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0">✏️</button>' : '') +
+      (!isSpecial ? '<button onclick="eliminarCategoria(\'' + c + '\')" style="background:var(--surface2);border:1px solid var(--border);color:var(--danger);width:20px;height:20px;border-radius:var(--r-sm);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0">✕</button>' : '') +
     '</div>';
   }).join('');
 
@@ -1396,6 +1452,7 @@ async function ajustarStock(id, delta) {
 
 function editarInsumo(id) {
   const s = cache.stock.find(x=>x.id===id); if (!s) return;
+  populateCategoriaSelect();
   document.getElementById('ai_categoria').value = s.categoria || 'Otros';
   document.getElementById('ai_nombre').value = s.nombre;
   document.getElementById('ai_cantidad').value = s.cantidad;
