@@ -160,6 +160,41 @@ body { background: var(--bg); color: var(--text); font-family: 'Barlow', sans-se
 .qty-btn { width: 36px; height: 36px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.1s var(--ease); }
 .qty-btn:active { transform: scale(0.9); background: var(--border); }
 
+.cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
+.cat-box { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px 16px 16px; text-align: left; cursor: pointer; display: flex; flex-direction: column; box-shadow: var(--shadow-card); transition: transform 0.1s var(--ease); font: inherit; color: inherit; }
+.cat-box:active { transform: scale(0.97); }
+.cat-box-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 12px; min-height: 14px; }
+.cat-name { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text); line-height: 1.2; }
+.low-pill { flex: none; background: var(--danger-bg); color: var(--alert); font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: var(--r-sm); white-space: nowrap; }
+.cat-count { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 32px; color: var(--text); line-height: 1; }
+.cat-count-label { font-size: 10px; color: var(--text3); margin-top: 4px; letter-spacing: 1px; text-transform: uppercase; }
+.cat-arrow { position: absolute; right: 14px; bottom: 14px; color: var(--accent); opacity: 0.6; }
+
+.detail-header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.back-btn { flex: none; width: 34px; height: 34px; border-radius: var(--r-sm); background: var(--surface2); border: 1px solid var(--border); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.back-btn:active { border-color: var(--accent); color: var(--accent); }
+.detail-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 21px; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text); line-height: 1.1; }
+.detail-sub { font-size: 12px; color: var(--text3); margin-top: 3px; }
+
+.mes-row { display: flex; justify-content: space-between; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 15px 16px; margin-bottom: 8px; cursor: pointer; }
+.mes-row.current { border-color: var(--accent); }
+.mes-label { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 16px; text-transform: uppercase; letter-spacing: 0.3px; }
+.mes-label.current { color: var(--accent); }
+.mes-count { font-size: 11px; color: var(--text3); margin-top: 3px; }
+.mes-total { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 18px; color: var(--text); }
+.mes-arrow { color: var(--accent); opacity: 0.7; margin-left: 8px; }
+
+.archive-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 14px 16px; cursor: pointer; font-family: 'Barlow', sans-serif; margin-top: 6px; }
+.archive-left { display: flex; align-items: center; gap: 10px; }
+.archive-label { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text); }
+.archive-count { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+.search-wrap { position: sticky; top: 0; background: var(--bg); padding-bottom: 12px; margin-bottom: 4px; z-index: 5; }
+.search-box { position: relative; display: flex; align-items: center; }
+.search-icon { position: absolute; left: 13px; color: var(--text3); display: flex; pointer-events: none; }
+.search-input { padding-left: 38px !important; }
+.search-count { font-size: 11px; color: var(--text3); margin-top: 8px; letter-spacing: 0.5px; text-transform: uppercase; }
+
 .chat-container { display: flex; flex-direction: column; gap: 12px; min-height: 220px; margin-bottom: 16px; }
 .chat-msg { max-width: 88%; padding: 12px 16px; border-radius: var(--r-md); font-size: 15px; line-height: 1.55; }
 .chat-msg.bot { background: var(--surface2); border: 1px solid var(--border); align-self: flex-start; }
@@ -254,20 +289,20 @@ body { background: var(--bg); color: var(--text); font-family: 'Barlow', sans-se
   </nav>
 
   <div class="view active" id="view-trabajos">
-    <div class="stats-grid" id="statsGrid"></div>
-    <div id="alertBanner"></div>
-    <div class="filter-row" id="filterRow"></div>
-    <div id="trabajosList"></div>
+    <div id="trabajosContent"></div>
   </div>
-  <div class="view" id="view-clientes"><div id="clientesList"></div></div>
-  <div class="view" id="view-stock">
-    <div class="section-title">Stock de Insumos</div>
-    <div class="filter-row" id="stockFilterRow"></div>
-    <div id="stockList"></div>
-    <div style="margin-top:18px;display:flex;gap:10px">
-      <button class="btn btn-secondary btn-full" onclick="abrirNuevoInsumo()">+ Agregar Insumo</button>
-      <button class="btn btn-secondary" onclick="abrirGestionCategorias()" style="white-space:nowrap">Categorías</button>
+  <div class="view" id="view-clientes">
+    <div class="search-wrap">
+      <div class="search-box">
+        <span class="search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg></span>
+        <input class="form-input search-input" id="clienteSearch" placeholder="Buscar cliente o vehículo..." oninput="renderClientes()">
+      </div>
+      <div class="search-count" id="clienteSearchCount"></div>
     </div>
+    <div id="clientesList"></div>
+  </div>
+  <div class="view" id="view-stock">
+    <div id="stockContent"></div>
   </div>
   <div class="view" id="view-finanzas">
     <div id="finanzasContent"></div>
@@ -664,42 +699,133 @@ function renderChart() {
   panel.innerHTML = '<div class="chart-panel"><div class="chart-header"><div class="chart-title">Facturación Mensual</div><div style="text-align:right"><div class="chart-total">$' + mesActual.total.toLocaleString('es-AR') + '</div><div class="chart-total-label">Este mes · ' + mesActual.count + ' trabajos</div></div></div><div class="chart-bars">' + barsHtml + '</div><div class="chart-divider"></div><div class="chart-amounts">' + labelsHtml + '</div></div>';
 }
 
-function renderTrabajos() {
-  const t = cache.trabajos;
-  const activos = t.filter(x=>['Ingresado','En espera de piezas','En ejecución'].includes(x.estado)).length;
-  const listos = t.filter(x=>x.estado==='Listo').length;
-  const sinCobrarCount = t.filter(x=>x.sin_cobrar&&x.estado!=='Cobrado').length;
-  const cobrados = t.filter(x=>x.estado==='Cobrado').length;
-  document.getElementById('statsGrid').innerHTML = `
-    <div class="stat-card"><div class="stat-num">${activos}</div><div class="stat-label">En Taller</div></div>
-    <div class="stat-card"><div class="stat-num">${listos}</div><div class="stat-label">Listos</div></div>
-    <div class="stat-card"><div class="stat-num">${cobrados}</div><div class="stat-label">Cobrados</div></div>
-    <div class="stat-card"><div class="stat-num ${sinCobrarCount>0?'alert':''}">${sinCobrarCount}</div><div class="stat-label">Sin Cobrar</div></div>`;
-  const sc = t.filter(x=>x.sin_cobrar&&x.estado!=='Cobrado');
-  document.getElementById('alertBanner').innerHTML = sc.length>0 ? `<div class="alert-banner">⚠️ ${sc.length} trabajo${sc.length>1?'s':''} entregado${sc.length>1?'s':''} sin cobrar</div>` : '';
-  document.getElementById('filterRow').innerHTML = ESTADOS.map(e=>`<div class="filter-chip ${currentFilter===e?'active':''}" onclick="setFilter('${e}')">${e}</div>`).join('');
-  const filtered = currentFilter==='Todos' ? t : t.filter(x=>x.estado===currentFilter);
-  if (!filtered.length) { document.getElementById('trabajosList').innerHTML=`<div class="empty"><div class="empty-icon">🔧</div><div class="empty-text">Sin trabajos aquí</div></div>`; return; }
-  document.getElementById('trabajosList').innerHTML = filtered.map(t => {
-    const c = cache.clientes.find(x=>x.id===t.cliente_id);
-    const nom = c ? c.nombre : t.cliente_nombre || '—';
-    return `<div class="card ${t.sin_cobrar&&t.estado!=='Cobrado'?'alert-card':''}" onclick="verTrabajo(${t.id})" style="cursor:pointer">
-      <div class="card-header">
-        <div><div class="card-title">${nom}</div><div class="card-sub">${t.vehiculo||'—'}</div></div>
-        <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
-          <span class="badge ${ESTADO_BADGE[t.estado]||''}">${t.estado}</span>
-          <span class="badge ${TIPO_BADGE[t.tipo]||''}">${t.tipo}</span>
-        </div>
-      </div>
-      <div style="font-size:14px;color:var(--text2);line-height:1.5">${t.descripcion}</div>
-      ${(t.total>0||t.diagnostico>0)?`<div class="total-box" style="padding:10px 14px;margin-top:10px"><span class="total-label">Total</span><span style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:22px;color:var(--accent)">$${(Number(t.diagnostico||0)+Number(t.total||0)).toLocaleString('es-AR')}</span></div>`:''}
-      ${t.sin_cobrar&&t.estado!=='Cobrado'?`<div style="font-size:13px;color:var(--alert);margin-top:8px;font-weight:600">⚠️ Entregado sin cobrar</div>`:''}
-      <div style="font-size:11px;color:var(--text3);margin-top:8px">${t.fecha||''}</div>
-    </div>`;
-  }).join('');
+let trabajosView = 'dashboard'; // 'dashboard' | 'archivo' | 'mes'
+let trabajosSelectedMes = null;
+const MESES_LARGO = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+function esMesActual(fecha) {
+  if (!fecha) return false;
+  const parts = fecha.split('/');
+  if (parts.length < 3) return false;
+  const now = new Date();
+  return parseInt(parts[1]) === (now.getMonth()+1) && parseInt(parts[2]) === now.getFullYear();
 }
 
-function setFilter(f) { currentFilter=f; renderTrabajos(); }
+function trabajoCardHtml(t) {
+  const c = cache.clientes.find(x=>x.id===t.cliente_id);
+  const nom = c ? c.nombre : t.cliente_nombre || '—';
+  return `<div class="card ${t.sin_cobrar&&t.estado!=='Cobrado'?'alert-card':''}" onclick="verTrabajo(${t.id})" style="cursor:pointer">
+    <div class="card-header">
+      <div><div class="card-title">${nom}</div><div class="card-sub">${t.vehiculo||'—'}</div></div>
+      <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
+        <span class="badge ${ESTADO_BADGE[t.estado]||''}">${t.estado}</span>
+        <span class="badge ${TIPO_BADGE[t.tipo]||''}">${t.tipo}</span>
+      </div>
+    </div>
+    <div style="font-size:14px;color:var(--text2);line-height:1.5">${t.descripcion}</div>
+    ${(t.total>0||t.diagnostico>0)?`<div class="total-box" style="padding:10px 14px;margin-top:10px"><span class="total-label">Total</span><span style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:22px;color:var(--accent)">$${(Number(t.diagnostico||0)+Number(t.total||0)).toLocaleString('es-AR')}</span></div>`:''}
+    ${t.sin_cobrar&&t.estado!=='Cobrado'?`<div style="font-size:13px;color:var(--alert);margin-top:8px;font-weight:600">⚠️ Entregado sin cobrar</div>`:''}
+    <div style="font-size:11px;color:var(--text3);margin-top:8px">${t.fecha||''}</div>
+  </div>`;
+}
+
+function renderTrabajos() {
+  if (trabajosView === 'archivo') return renderTrabajosArchivo();
+  if (trabajosView === 'mes') return renderTrabajosMes();
+  renderTrabajosDashboard();
+}
+
+function renderTrabajosDashboard() {
+  const all = cache.trabajos;
+  const dash = all.filter(x => x.estado !== 'Cobrado' || esMesActual(x.fecha));
+  const archivados = all.length - dash.length;
+  const activos = dash.filter(x=>['Ingresado','En espera de piezas','En ejecución'].includes(x.estado)).length;
+  const listos = dash.filter(x=>x.estado==='Listo').length;
+  const sinCobrarCount = dash.filter(x=>x.sin_cobrar&&x.estado!=='Cobrado').length;
+  const cobrados = dash.filter(x=>x.estado==='Cobrado').length;
+  const sc = dash.filter(x=>x.sin_cobrar&&x.estado!=='Cobrado');
+  const filtered = currentFilter==='Todos' ? dash : dash.filter(x=>x.estado===currentFilter);
+  document.getElementById('trabajosContent').innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num">${activos}</div><div class="stat-label">En Taller</div></div>
+      <div class="stat-card"><div class="stat-num">${listos}</div><div class="stat-label">Listos</div></div>
+      <div class="stat-card"><div class="stat-num">${cobrados}</div><div class="stat-label">Cobrados</div></div>
+      <div class="stat-card"><div class="stat-num ${sinCobrarCount>0?'alert':''}">${sinCobrarCount}</div><div class="stat-label">Sin Cobrar</div></div>
+    </div>
+    ${sc.length>0?`<div class="alert-banner">⚠️ ${sc.length} trabajo${sc.length>1?'s':''} entregado${sc.length>1?'s':''} sin cobrar</div>`:''}
+    <div class="filter-row">${ESTADOS.map(e=>`<div class="filter-chip ${currentFilter===e?'active':''}" onclick="setFilter('${e}')">${e}</div>`).join('')}</div>
+    <div>${filtered.length ? filtered.map(trabajoCardHtml).join('') : `<div class="empty"><div class="empty-icon">🔧</div><div class="empty-text">Sin trabajos aquí</div></div>`}</div>
+    ${archivados>0?`<button class="archive-btn" onclick="abrirArchivoTrabajos()">
+      <div class="archive-left">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"></rect><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"></path><path d="M10 13h4"></path></svg>
+        <div><div class="archive-label">Ver Archivo</div><div class="archive-count">${archivados} trabajo${archivados>1?'s':''} archivado${archivados>1?'s':''}</div></div>
+      </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"><path d="M9 6l6 6-6 6"></path></svg>
+    </button>`:''}
+  `;
+}
+
+function abrirArchivoTrabajos() { trabajosView='archivo'; renderTrabajos(); window.scrollTo(0,0); }
+function volverTrabajosDashboard() { trabajosView='dashboard'; renderTrabajos(); window.scrollTo(0,0); }
+function volverTrabajosArchivo() { trabajosView='archivo'; renderTrabajos(); window.scrollTo(0,0); }
+
+function renderTrabajosArchivo() {
+  const archivados = cache.trabajos.filter(x => x.estado === 'Cobrado' && !esMesActual(x.fecha));
+  const grupos = {};
+  const orden = [];
+  archivados.forEach(t => {
+    const parts = (t.fecha||'').split('/');
+    if (parts.length < 3) return;
+    const mes = parseInt(parts[1]), anio = parseInt(parts[2]);
+    const key = anio + '-' + mes;
+    if (!grupos[key]) { grupos[key] = { mes, anio, label: MESES_LARGO[mes-1] + ' ' + anio, items: [] }; orden.push(key); }
+    grupos[key].items.push(t);
+  });
+  orden.sort((a,b) => { const ga=grupos[a], gb=grupos[b]; return (gb.anio - ga.anio) || (gb.mes - ga.mes); });
+  const html = orden.map(key => {
+    const g = grupos[key];
+    const total = g.items.reduce((s,t)=>s+Number(t.diagnostico||0)+Number(t.total||0),0);
+    return `<div class="mes-row" onclick="verTrabajosMes(${g.mes},${g.anio})">
+      <div><div class="mes-label">${g.label}</div><div class="mes-count">${g.items.length} trabajo${g.items.length>1?'s':''}</div></div>
+      <div style="display:flex;align-items:center">
+        <div class="mes-total">$${total.toLocaleString('es-AR')}</div>
+        <span class="mes-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('trabajosContent').innerHTML = `
+    <div class="detail-header">
+      <button class="back-btn" onclick="volverTrabajosDashboard()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
+      <div><div class="detail-title">Archivo</div><div class="detail-sub">Trabajos cobrados de meses anteriores</div></div>
+    </div>
+    ${orden.length ? html : `<div class="empty"><div class="empty-icon">🗄️</div><div class="empty-text">Todavía no hay trabajos archivados</div></div>`}
+  `;
+}
+
+function verTrabajosMes(mes, anio) {
+  trabajosView = 'mes';
+  trabajosSelectedMes = { mes, anio, label: MESES_LARGO[mes-1] + ' ' + anio };
+  renderTrabajos();
+  window.scrollTo(0,0);
+}
+
+function renderTrabajosMes() {
+  const m = trabajosSelectedMes;
+  if (!m) { trabajosView='archivo'; return renderTrabajosArchivo(); }
+  const items = cache.trabajos.filter(t => {
+    const parts = (t.fecha||'').split('/');
+    return parts.length >= 3 && parseInt(parts[1])===m.mes && parseInt(parts[2])===m.anio;
+  });
+  document.getElementById('trabajosContent').innerHTML = `
+    <div class="detail-header">
+      <button class="back-btn" onclick="volverTrabajosArchivo()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
+      <div><div class="detail-title">${m.label}</div><div class="detail-sub">${items.length} trabajo${items.length>1?'s':''}</div></div>
+    </div>
+    ${items.length ? items.map(trabajoCardHtml).join('') : `<div class="empty"><div class="empty-icon">🔧</div><div class="empty-text">Sin trabajos este mes</div></div>`}
+  `;
+}
+
+function setFilter(f) { currentFilter=f; renderTrabajosDashboard(); }
 
 function verTrabajo(id) {
   const t = cache.trabajos.find(x=>x.id===id); if (!t) return;
@@ -1034,9 +1160,9 @@ function renderCategoriaOptions(selected) {
   sel.value = selected || categoriasStock[0];
 }
 
-function abrirNuevoInsumo() {
+function abrirNuevoInsumo(catPreset) {
   clearFormModal('modalAgregarInsumo');
-  renderCategoriaOptions(categoriasStock[0]);
+  renderCategoriaOptions(catPreset || categoriasStock[0]);
   var btn = document.querySelector('#modalAgregarInsumo .btn-primary');
   btn.textContent = 'Agregar al Stock';
   btn.setAttribute('onclick', 'guardarInsumo()');
@@ -1168,7 +1294,41 @@ async function eliminarGasto(id) {
   showToast('Gasto eliminado');
 }
 
+let finanzasSelectedMes = null;
+
 function renderFinanzas() {
+  if (finanzasSelectedMes) return renderFinanzasMesDetalle();
+  renderFinanzasHistorial();
+}
+
+function verFinanzasMes(mes, anio, label) {
+  finanzasSelectedMes = { mes, anio, label };
+  renderFinanzas();
+  window.scrollTo(0,0);
+}
+
+function volverFinanzasHistorial() {
+  finanzasSelectedMes = null;
+  renderFinanzas();
+  window.scrollTo(0,0);
+}
+
+function renderFinanzasMesDetalle() {
+  var m = finanzasSelectedMes;
+  var items = cache.trabajos.filter(function(t) {
+    var parts = (t.fecha||'').split('/');
+    return parts.length >= 3 && parseInt(parts[1])===m.mes && parseInt(parts[2])===m.anio;
+  });
+  document.getElementById('finanzasContent').innerHTML = `
+    <div class="detail-header">
+      <button class="back-btn" onclick="volverFinanzasHistorial()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
+      <div><div class="detail-title">${m.label}</div><div class="detail-sub">${items.length} trabajo${items.length>1?'s':''} facturados</div></div>
+    </div>
+    ${items.length ? items.map(trabajoCardHtml).join('') : `<div class="empty"><div class="empty-icon">💵</div><div class="empty-text">Sin trabajos facturados este mes</div></div>`}
+  `;
+}
+
+function renderFinanzasHistorial() {
   var now = new Date();
   var mesActual = now.getMonth() + 1;
   var anioActual = now.getFullYear();
@@ -1217,11 +1377,11 @@ function renderFinanzas() {
       return parts.length >= 3 && parseInt(parts[1])===m && parseInt(parts[2])===a;
     });
     var gastos = gastosMesH.reduce(function(s,g){ return s+Number(g.monto||0); }, 0);
-    historial.push({ label: MESES[d.getMonth()]+' '+a, facturado: facturado, gastos: gastos, neto: facturado-gastos, count: tsMes.length, isCurrent: i===0 });
+    historial.push({ label: MESES[d.getMonth()]+' '+a, mes: m, anio: a, facturado: facturado, gastos: gastos, neto: facturado-gastos, count: tsMes.length, isCurrent: i===0 });
   }
 
   var histHtml = historial.map(function(m) {
-    return '<div style="background:' + (m.isCurrent?'var(--surface2)':'var(--surface)') + ';border:1px solid ' + (m.isCurrent?'var(--accent)':'var(--border)') + ';border-radius:12px;padding:14px 16px;margin-bottom:8px">' +
+    return '<div onclick="verFinanzasMes(' + m.mes + ',' + m.anio + ',\'' + m.label + '\')" style="cursor:pointer;background:' + (m.isCurrent?'var(--surface2)':'var(--surface)') + ';border:1px solid ' + (m.isCurrent?'var(--accent)':'var(--border)') + ';border-radius:12px;padding:14px 16px;margin-bottom:8px">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
         '<div style="font-family:\'Oswald\',sans-serif;font-weight:600;font-size:16px;text-transform:uppercase;letter-spacing:0.5px;color:' + (m.isCurrent?'var(--accent)':'var(--text2)') + '">' + m.label + (m.isCurrent?' · HOY':'') + '</div>' +
         '<div style="font-size:11px;color:var(--text3)">' + m.count + ' trabajos</div>' +
@@ -1294,8 +1454,20 @@ function renderFinanzas() {
 }
 
 function renderClientes() {
-  if (!cache.clientes.length) { document.getElementById('clientesList').innerHTML=`<div class="empty"><div class="empty-icon">👤</div><div class="empty-text">Sin clientes</div></div>`; return; }
-  document.getElementById('clientesList').innerHTML = cache.clientes.map(c => {
+  if (!cache.clientes.length) {
+    document.getElementById('clienteSearchCount').textContent = '';
+    document.getElementById('clientesList').innerHTML=`<div class="empty"><div class="empty-icon">👤</div><div class="empty-text">Sin clientes</div></div>`;
+    return;
+  }
+  const q = (document.getElementById('clienteSearch').value||'').trim().toLowerCase();
+  const filtrados = !q ? cache.clientes : cache.clientes.filter(c => {
+    if ((c.nombre||'').toLowerCase().indexOf(q) !== -1) return true;
+    const vehiculos = Array.isArray(c.vehiculos) ? c.vehiculos : [];
+    return vehiculos.some(v => v.toLowerCase().indexOf(q) !== -1);
+  });
+  document.getElementById('clienteSearchCount').textContent = q ? `${filtrados.length} de ${cache.clientes.length} clientes` : `${cache.clientes.length} clientes`;
+  if (!filtrados.length) { document.getElementById('clientesList').innerHTML=`<div class="empty"><div class="empty-icon">👤</div><div class="empty-text">Sin resultados para "${q}"</div></div>`; return; }
+  document.getElementById('clientesList').innerHTML = filtrados.map(c => {
     const trabajos = cache.trabajos.filter(t=>t.cliente_id===c.id);
     const vehiculos = Array.isArray(c.vehiculos) ? c.vehiculos : [];
     return `<div class="card" onclick="verCliente(${c.id})" style="cursor:pointer">
@@ -1388,61 +1560,54 @@ async function eliminarCompra(id) {
   renderCompras(); showToast('Eliminado');
 }
 
-function setStockCat(c) { stockCatFilter = c; renderStock(); }
-
 function renderStock() {
-  var filterRow = document.getElementById('stockFilterRow');
-  var cats = ['Todos'].concat(categoriasStock);
+  if (stockCatFilter && stockCatFilter !== 'Todos') return renderStockDetail();
+  renderStockGrid();
+}
 
-  // Filter chips — category management now lives in its own screen (see abrirGestionCategorias)
-  var chipsHtml = cats.map(function(c) {
-    var activeClass = stockCatFilter===c ? 'active' : '';
-    return '<div class="filter-chip ' + activeClass + '" onclick="setStockCat(\'' + c + '\')" style="margin:3px">' + c + '</div>';
+function abrirCategoriaStock(cat) { stockCatFilter = cat; renderStock(); window.scrollTo(0,0); }
+function volverStockGrid() { stockCatFilter = 'Todos'; renderStock(); window.scrollTo(0,0); }
+
+function renderStockGrid() {
+  var cats = getCategoriasEnUso();
+  var html = cats.map(function(cat) {
+    var items = cache.stock.filter(function(s){ return (s.categoria||'Otros') === cat; });
+    var lowCount = items.filter(function(s){ return s.cantidad <= s.minimo; }).length;
+    return '<div class="cat-box" onclick="abrirCategoriaStock(\'' + cat + '\')">' +
+      '<div class="cat-box-top">' +
+        '<div class="cat-name">' + cat + '</div>' +
+        (lowCount > 0 ? '<span class="low-pill">⚠️ ' + lowCount + ' bajo</span>' : '') +
+      '</div>' +
+      '<div class="cat-count">' + items.length + '</div>' +
+      '<div class="cat-count-label">insumos</div>' +
+      '<svg class="cat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>' +
+    '</div>';
   }).join('');
+  document.getElementById('stockContent').innerHTML =
+    '<div class="section-title">Stock de Insumos</div>' +
+    (cats.length ? '<div class="cat-grid">' + html + '</div>' : '<div class="empty"><div class="empty-icon">📦</div><div class="empty-text">Todavía no hay insumos cargados</div></div>') +
+    '<div style="margin-top:4px"><button class="btn btn-secondary btn-full" onclick="abrirGestionCategorias()">Gestionar Categorías</button></div>';
+}
 
-  if (filterRow) filterRow.innerHTML = chipsHtml;
+function getCategoriasEnUso() {
+  var enUso = {};
+  cache.stock.forEach(function(s){ enUso[s.categoria || 'Otros'] = true; });
+  var extra = Object.keys(enUso).filter(function(c){ return categoriasStock.indexOf(c) === -1; });
+  return categoriasStock.concat(extra);
+}
 
-  var filtered = stockCatFilter === 'Todos' ? cache.stock : cache.stock.filter(function(s){ return (s.categoria||'Otros') === stockCatFilter; });
-
-  if (!filtered.length) {
-    document.getElementById('stockList').innerHTML = '<div class="empty"><div class="empty-icon">📦</div><div class="empty-text">Sin insumos en esta categoría</div></div>';
-    return;
-  }
-
-  // If showing all - group by category as accordion
-  if (stockCatFilter === 'Todos') {
-    var grouped = {};
-    filtered.forEach(function(s) {
-      var cat = s.categoria || 'Otros';
-      if (!grouped[cat]) grouped[cat] = [];
-      grouped[cat].push(s);
-    });
-
-    var accordionHtml = '';
-    Object.keys(grouped).forEach(function(cat) {
-      var items = grouped[cat];
-      var lowCount = items.filter(function(s){ return s.cantidad <= s.minimo; }).length;
-      accordionHtml += '<div class="card" style="margin-bottom:10px;padding:0;overflow:hidden">' +
-        '<div onclick="toggleAccordion(\'' + cat + '\')" style="display:flex;justify-content:space-between;align-items:center;padding:16px 18px;cursor:pointer">' +
-          '<div style="display:flex;align-items:center;gap:10px">' +
-            '<div style="font-family:\'Oswald\',sans-serif;font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:0.3px;color:var(--text)">' + cat + '</div>' +
-            (lowCount > 0 ? '<span style="background:var(--danger-bg);color:var(--danger);font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px">⚠️ ' + lowCount + ' bajo</span>' : '') +
-          '</div>' +
-          '<div style="display:flex;align-items:center;gap:10px">' +
-            '<span style="font-size:12px;color:var(--text3)">' + items.length + ' items</span>' +
-            '<span id="acc-arrow-' + cat.replace(/ /g,'_') + '" style="color:var(--accent);font-size:18px">▸</span>' +
-          '</div>' +
-        '</div>' +
-        '<div id="acc-' + cat.replace(/ /g,'_') + '" style="display:none;border-top:1px solid var(--border)">' +
-          items.map(function(s) { return renderStockItem(s); }).join('') +
-        '</div>' +
-      '</div>';
-    });
-    document.getElementById('stockList').innerHTML = accordionHtml;
-  } else {
-    // Single category - show items directly
-    document.getElementById('stockList').innerHTML = '<div class="card">' + filtered.map(function(s){ return renderStockItem(s); }).join('') + '</div>';
-  }
+function renderStockDetail() {
+  var cat = stockCatFilter;
+  var items = cache.stock.filter(function(s){ return (s.categoria||'Otros') === cat; });
+  document.getElementById('stockContent').innerHTML =
+    '<div class="detail-header">' +
+      '<button class="back-btn" onclick="volverStockGrid()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>' +
+      '<div><div class="detail-title">' + cat + '</div><div class="detail-sub">' + items.length + ' insumo' + (items.length===1?'':'s') + '</div></div>' +
+    '</div>' +
+    (items.length
+      ? '<div class="card">' + items.map(function(s){ return renderStockItem(s); }).join('') + '</div>'
+      : '<div class="empty"><div class="empty-icon">📦</div><div class="empty-text">Sin insumos en esta categoría</div></div>') +
+    '<div style="margin-top:18px"><button class="btn btn-secondary btn-full" onclick="abrirNuevoInsumo(\'' + cat + '\')">+ Agregar Insumo a esta Categoría</button></div>';
 }
 
 function renderStockItem(s) {
@@ -1464,20 +1629,6 @@ function renderStockItem(s) {
       '<button class="qty-btn" onclick="eliminarInsumo('+s.id+')" style="color:var(--danger);font-size:13px">✕</button>' +
     '</div>' +
   '</div>';
-}
-
-function toggleAccordion(cat) {
-  var key = cat.replace(/ /g,'_');
-  var el = document.getElementById('acc-' + key);
-  var arrow = document.getElementById('acc-arrow-' + key);
-  if (!el) return;
-  if (el.style.display === 'none') {
-    el.style.display = 'block';
-    if (arrow) arrow.textContent = '▾';
-  } else {
-    el.style.display = 'none';
-    if (arrow) arrow.textContent = '▸';
-  }
 }
 
 function eliminarCategoria(cat) {
